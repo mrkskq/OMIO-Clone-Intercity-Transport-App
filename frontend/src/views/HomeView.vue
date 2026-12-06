@@ -4,7 +4,7 @@
     <div class="flex-1 flex relative overflow-hidden" style="background-image: url(&quot;/avtobuskaskopje.gif&quot;); background-size: cover; background-position: center">
       <div class="absolute inset-0 bg-blue-950/70"></div>
 
-      <div class="relative z-10 flex w-full max-w-6xl mx-auto px-8 items-center gap-16">
+      <div class="relative z-10 flex flex-col lg:flex-row w-full max-w-6xl mx-auto px-4 sm:px-8 py-8 items-center gap-8 lg:gap-16">
         <!-- Лево — текст -->
         <div class="flex-1 flex flex-col justify-center py-6 items-center text-center">
           <div class="flex items-center gap-2 mb-4">
@@ -12,7 +12,7 @@
             <span class="text-blue-300 text-xl font-bold tracking-widest uppercase">Busly</span>
           </div>
 
-          <h1 class="text-white text-5xl font-black leading-none tracking-tight mb-4">
+          <h1 class="text-white text-3xl sm:text-4xl lg:text-5xl font-black leading-none tracking-tight mb-4">
             Автобуски<br />линии низ<br />
             <span class="text-blue-400">Македонија</span><br />
             и пошироко
@@ -43,7 +43,7 @@
         </div>
 
         <!-- Десно — форма -->
-        <div class="w-[420px] flex-shrink-0">
+        <div class="w-full lg:w-[420px] lg:flex-shrink-0">
           <SearchForm />
         </div>
       </div>

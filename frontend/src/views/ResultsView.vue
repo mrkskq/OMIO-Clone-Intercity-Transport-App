@@ -1,23 +1,23 @@
 <template>
   <div
     class="min-h-screen"
-    style="background-image: url(&quot;/avtobuskaskopje.gif&quot;); background-size: cover; background-position: center; background-repeat: no-repeat; background-attachment: fixed"
   >
+  <div class="fixed inset-0 bg-cover bg-center" style="background-image: url('/avtobuskaskopje.gif')"></div>
     <div class="fixed inset-0 bg-blue-900/50 pointer-events-none z-0"></div>
 
     <!-- Header -->
-    <div class="sticky top-0 z-50 bg-blue-700 text-white px-4 py-3 flex items-center">
+    <div class="px-2 sm:px-4 gap-2 sticky top-0 z-50 bg-blue-700 text-white px-4 py-3 flex items-center">
       <RouterLink to="/" class="text-blue-200 hover:text-white"> ← Назад </RouterLink>
       <div class="flex items-center mx-auto">
-        <div class="px-4 py-1.5 rounded-l-full bg-white/10 text-blue-100 text-md font-bold backdrop-blur-md shadow-sm"><i class="fa-solid fa-bus-simple"></i> Busly</div>
-        <div class="px-4 py-1.5 rounded-r-full bg-white/20 text-white text-md font-semibold backdrop-blur-md shadow-sm border-l border-white/10">СКОПЈЕ → {{ route.query.to }}</div>
+        <div class="hidden sm:block px-4 py-1.5 rounded-l-full bg-white/10 text-blue-100 text-md font-bold backdrop-blur-md shadow-sm"><i class="fa-solid fa-bus-simple"></i> Busly</div>
+        <div class="rounded-l-full sm:rounded-l-none text-sm px-4 py-1.5 rounded-r-full bg-white/20 text-white text-md font-semibold backdrop-blur-md shadow-sm border-l border-white/10">СКОПЈЕ → {{ route.query.to }}</div>
       </div>
       <div class="text-blue-200 text-sm font-medium">
         {{ route.query.date }}
       </div>
     </div>
 
-    <div class="relative z-10 max-w-7xl ml-11 mt-4 p-4">
+    <div class="relative z-10 max-w-7xl mx-auto md:ml-11 mt-4 p-2 sm:p-4">
       <!-- Search bar -->
       <div class="bg-white rounded-t-xl border-b shadow-sm p-4">
         <SearchForm :compact="true" />
@@ -31,8 +31,8 @@
       <div v-else-if="store.error" class="text-red-600 text-center py-12">{{ store.error }}</div>
 
       <!-- Split layout -->
-      <div v-else class="flex gap-4 items-start">
-        <div class="flex-1 min-w-0 overflow-y-auto max-h-[calc(100vh-323px)]">
+      <div v-else class="flex flex-col lg:flex-row gap-4 items-start">
+        <div class="w-full lg:flex-1 min-w-0 lg:overflow-y-auto lg:max-h-[calc(100vh-323px)]">
           <RouteCard
             v-for="(r, i) in store.routes"
             :key="i"
@@ -47,13 +47,13 @@
           />
         </div>
 
-        <div style="width: 440px; flex-shrink: 0; position: sticky; top: 88px" class="self-stretch">
+        <div class="w-full h-72 lg:h-auto lg:w-[440px] lg:flex-shrink-0 lg:sticky lg:top-[88px] lg:self-stretch">
           <RouteMap v-if="selectedDestination" :destination="selectedDestination" class="h-full" />
         </div>
       </div>
     </div>
   </div>
-  <ChatWidget :defaultOpen="true" />
+  <ChatWidget :defaultOpen="isDesktop" />
 </template>
 
 <script setup lang="ts">
@@ -70,6 +70,8 @@ import ChatWidget from "../components/ChatWidget.vue";
 
 const route = useRoute();
 const store = useBusRouteStore();
+
+const isDesktop = window.matchMedia("(min-width: 768px)").matches;
 
 const passengers = computed(() => Number(route.query.p) || 1);
 

@@ -19,12 +19,12 @@
       <span v-else><i class="fa-solid fa-star"></i> Препорачано · Најевтина повратна</span>
     </div>
 
-    <div class="flex items-center gap-5 px-5 py-5">
+    <div class="flex flex-wrap sm:flex-nowrap items-center gap-3 sm:gap-5 px-3 sm:px-5 py-4 sm:py-5">
       <div class="w-11 h-11 rounded-full flex items-center justify-center text-white font-semibold text-sm flex-shrink-0" :style="{ backgroundColor: getCarrierColor(r.carrier) }">
         {{ getCarrierInitials(r.carrier) }}
       </div>
 
-      <div class="flex flex-1 items-center gap-3">
+      <div class="flex flex-1 min-w-0 items-center gap-2 sm:gap-3">
         <div class="flex flex-col items-center text-center">
           <span class="text-xl font-bold text-gray-900 leading-tight">СКОПЈЕ</span>
           <span class="text-xs text-gray-400 mt-0.5">Автобуска Станица</span>
@@ -50,8 +50,8 @@
         </div>
       </div>
 
-      <div class="text-right flex flex-col justify-center flex-shrink-0 ml-4">
-        <p class="text-2xl font-bold text-gray-900">{{ (r.price * passengers).toLocaleString() }} ден.</p>
+      <div class="w-full sm:w-auto text-left sm:text-right flex flex-col justify-center sm:flex-shrink-0 sm:ml-4">
+        <p class="text-xl sm:text-2xl font-bold text-gray-900">{{ (r.price * passengers).toLocaleString() }} ден.</p>
         <p class="text-xs text-gray-500 mt-0.5">{{ passengers }} {{ passengers > 1 ? "патници" : "патник" }} · Еднонасочна</p>
         <p v-if="r.returnPrice > 0" class="text-xl text-green-600 mt-0.5 font-medium">{{ r.returnPrice.toLocaleString() }} ден.</p>
         <p v-if="r.returnPrice > 0" class="text-xs text-green-700 bg-green-50 rounded px-1.5 py-0.5 mt-0.5 block font-medium">

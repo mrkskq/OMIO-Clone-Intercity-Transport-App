@@ -1,6 +1,6 @@
 <template>
   <footer class="bg-blue-900 text-white py-4 px-6">
-    <div class="max-w-7xl mx-auto flex items-center justify-between gap-8">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-4 md:gap-8">
 
       <!-- Лого -->
       <div class="flex-shrink-0">
@@ -9,7 +9,7 @@
       </div>
 
       <!-- Контакт во две колони -->
-      <div class="flex gap-8 text-xs text-blue-200">
+      <div class="flex flex-col sm:flex-row gap-2 sm:gap-8 text-xs text-blue-200">
         <ul class="space-y-1">
           <li class="flex items-center gap-1.5">
             <span><i class="fa-solid fa-location-dot"></i></span>

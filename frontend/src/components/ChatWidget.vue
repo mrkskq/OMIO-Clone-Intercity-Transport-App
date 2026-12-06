@@ -78,6 +78,12 @@ async function send() {
   gap: 12px;
 }
 
+.chat-panel { width: 300px; max-width: calc(100vw - 40px); }
+@media (max-width: 640px) {
+  .chat-box { bottom: 12px; right: 12px; }
+  .toggle-btn { width: 56px; height: 56px; }
+}
+
 .toggle-btn {
   width: 66px;
   height: 66px;

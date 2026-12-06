@@ -1,21 +1,21 @@
 <template>
-  <div :class="compact ? 'flex items-center gap-2 bg-white border rounded-xl shadow p-2 w-full' : 'bg-white rounded-2xl shadow-2xl p-8 w-full max-w-2xl'">
-    <div :class="compact ? 'flex-1' : 'mb-4'">
+  <div :class="compact ? 'flex flex-col md:flex-row md:items-center gap-2 bg-white border rounded-xl shadow p-2 w-full' : 'bg-white rounded-2xl shadow-2xl p-5 sm:p-8 w-full max-w-2xl'">
+    <div :class="compact ? 'md:flex-1' : 'mb-4'">
       <div>
-        <label v-if="!compact" class="text-sm font-semibold text-gray-500 uppercase">Од</label>
+        <label v-if="!compact" class="text-base md:text-sm font-semibold text-gray-500 uppercase">Од</label>
         <input
           type="text"
           value="СКОПЈЕ"
           disabled
-          :class="compact ? 'w-full border rounded-lg p-2 bg-gray-100 text-gray-500 text-sm' : 'w-full border rounded-lg p-3 mt-1 bg-gray-100 text-gray-500 cursor-not-allowed'"
+          :class="compact ? 'w-full border rounded-lg p-2 bg-gray-100 text-gray-500 text-base md:text-sm' : 'w-full border rounded-lg p-3 mt-1 bg-gray-100 text-gray-500 cursor-not-allowed'"
         />
       </div>
     </div>
 
-    <span v-if="compact" class="text-gray-400">⇄</span>
+    <span v-if="compact" class="hidden md:inline text-gray-400">⇄</span>
 
-    <div :class="compact ? 'flex-1' : 'mb-4'" class="relative">
-      <label v-if="!compact" class="text-sm font-semibold text-gray-500 uppercase">До</label>
+    <div :class="compact ? 'md:flex-1' : 'mb-4'" class="relative">
+      <label v-if="!compact" class="text-base md:text-sm font-semibold text-gray-500 uppercase">До</label>
       <input
         v-model="destination"
         type="text"
@@ -25,7 +25,7 @@
           isTyping = false;
         "
         @input="isTyping = true"
-        :class="compact ? 'w-full border rounded-lg p-2 text-sm' : 'w-full border rounded-lg p-3 mt-1'"
+        :class="compact ? 'w-full border rounded-lg p-2 text-base md:text-sm' : 'w-full border rounded-lg p-3 mt-1'"
       />
 
       <ul v-if="showDropdown" class="absolute z-50 w-full bg-white border rounded-lg shadow-lg max-h-48 overflow-y-auto mt-1">
@@ -36,20 +36,20 @@
             destination = d;
             showDropdown = false;
           "
-          class="px-4 py-2 hover:bg-blue-50 cursor-pointer text-sm"
+          class="px-4 py-2 hover:bg-blue-50 cursor-pointer text-base md:text-sm"
         >
           {{ d }}
         </li>
       </ul>
     </div>
 
-    <div :class="compact ? 'flex-1' : 'mb-4'">
-      <label v-if="!compact" class="text-sm font-semibold text-gray-500 uppercase">Датум:</label>
-      <input v-model="date" type="date" :min="TODAY" :class="compact ? 'w-full border rounded-lg p-2 text-sm' : 'w-full border rounded-lg p-3 mt-1'" />
+    <div :class="compact ? 'md:flex-1' : 'mb-4'">
+      <label v-if="!compact" class="text-base md:text-sm font-semibold text-gray-500 uppercase">Датум:</label>
+      <input v-model="date" type="date" :min="TODAY" :class="compact ? 'w-full border rounded-lg p-2 text-base md:text-sm' : 'w-full border rounded-lg p-3 mt-1'" />
     </div>
 
     <div v-if="compact && destination && store.carriers.length > 0" class="flex-1 relative">
-      <div @click="showCarrierDropdown = !showCarrierDropdown" class="w-full border rounded-lg p-2 text-sm cursor-pointer flex items-center justify-between bg-white hover:border-blue-400 transition">
+      <div @click="showCarrierDropdown = !showCarrierDropdown" class="w-full border rounded-lg p-2 text-base md:text-sm cursor-pointer flex items-center justify-between bg-white hover:border-blue-400 transition">
         <span :class="carrier ? 'text-gray-800' : 'text-gray-400'">
           {{ carrier || "Сите превозници" }}
         </span>
@@ -62,7 +62,7 @@
             carrier = '';
             showCarrierDropdown = false;
           "
-          class="px-4 py-2 hover:bg-blue-50 cursor-pointer text-sm text-gray-400 italic border-b"
+          class="px-4 py-2 hover:bg-blue-50 cursor-pointer text-base md:text-sm text-gray-400 italic border-b"
         >
           Сите превозници
         </li>
@@ -73,7 +73,7 @@
             carrier = c;
             showCarrierDropdown = false;
           "
-          class="px-4 py-2 hover:bg-blue-50 cursor-pointer text-sm font-medium"
+          class="px-4 py-2 hover:bg-blue-50 cursor-pointer text-base md:text-sm font-medium"
           :class="carrier === c ? 'bg-blue-50 text-blue-700' : 'text-gray-700'"
         >
           {{ c }}
@@ -82,7 +82,7 @@
     </div>
 
     <div v-if="!compact" class="mb-6">
-      <label class="text-sm font-semibold text-gray-500 uppercase">Број на патници:</label>
+      <label class="text-base md:text-sm font-semibold text-gray-500 uppercase">Број на патници:</label>
       <select v-model="passengers" class="w-full border rounded-lg p-3 mt-1">
         <option v-for="n in 9" :key="n" :value="n">{{ n }}</option>
       </select>
@@ -92,7 +92,7 @@
       @click="search"
       :class="
         compact
-          ? 'bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-xl text-sm whitespace-nowrap'
+          ? 'w-full md:w-auto bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-xl text-base md:text-sm whitespace-nowrap'
           : 'w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl text-lg'
       "
     >

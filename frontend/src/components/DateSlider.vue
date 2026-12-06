@@ -1,15 +1,15 @@
 <template>
-  <div class="flex items-center gap-2 bg-white border-b px-4 py-3">
+  <div class="flex items-center gap-1 sm:gap-2 bg-white border-b px-2 sm:px-4 py-3">
     <button @click="slide(-1)" class="text-gray-400 hover:text-blue-600 text-xl font-bold px-2">←</button>
 
-    <div class="flex gap-2 flex-1 justify-center">
+    <div class="flex gap-2 flex-1 justify-start sm:justify-center overflow-x-auto">
       <button
         v-for="(d, i) in visibleDates"
         :key="d"
         @click="selectDate(d, i)"
         :disabled="d < TODAY"
         :class="[
-          'flex flex-col items-center px-4 py-2 rounded-xl border text-sm transition-all min-w-[90px]',
+          'flex flex-col items-center flex-shrink-0 px-3 sm:px-4 py-2 rounded-xl border text-xs sm:text-sm transition-all min-w-[80px] sm:min-w-[90px]',
           d === selectedDate
             ? 'bg-blue-50 text-blue-700 border-blue-400 font-bold'
             : d < TODAY
