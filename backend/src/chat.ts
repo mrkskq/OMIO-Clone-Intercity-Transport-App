@@ -1,11 +1,10 @@
-import * as fs from "fs";
-import * as path from "path";
 import { normalizeText } from "../utils/normalize";
 import { fuzzyMatch, damLev } from "../utils/fuzzy";
 import type { BusRoute } from "./types/bus_route";
 import { intentKeywords } from "../utils/intentKeywords";
+import busRoutesData from "../scraped_data/bus_routes.json";
 
-const routes: BusRoute[] = JSON.parse(fs.readFileSync(path.join(__dirname, "../scraped_data/bus_routes.json"), "utf-8"));
+const routes: BusRoute[] = busRoutesData as BusRoute[];
 
 const uniqueCarriers: string[] = [...new Set(routes.map((r) => r.carrier).filter(Boolean))];
 const uniqueDestinations: string[] = [...new Set(routes.map((r) => r.destination).filter(Boolean))];

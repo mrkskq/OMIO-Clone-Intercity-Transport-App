@@ -1,7 +1,7 @@
 <template>
   <div class="flex flex-col min-h-screen">
     <!-- Hero секција -->
-    <div class="flex-1 flex relative overflow-hidden" style="background-image: url(&quot;./public/avtobuskaskopje.gif&quot;); background-size: cover; background-position: center">
+    <div class="flex-1 flex relative overflow-hidden" style="background-image: url(&quot;/avtobuskaskopje.gif&quot;); background-size: cover; background-position: center">
       <div class="absolute inset-0 bg-blue-950/70"></div>
 
       <div class="relative z-10 flex w-full max-w-6xl mx-auto px-8 items-center gap-16">

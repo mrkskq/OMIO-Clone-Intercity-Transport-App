@@ -1,7 +1,7 @@
 <template>
   <div
     class="min-h-screen"
-    style="background-image: url(&quot;./public/avtobuskaskopje.gif&quot;); background-size: cover; background-position: center; background-repeat: no-repeat; background-attachment: fixed"
+    style="background-image: url(&quot;/avtobuskaskopje.gif&quot;); background-size: cover; background-position: center; background-repeat: no-repeat; background-attachment: fixed"
   >
     <div class="fixed inset-0 bg-blue-900/50 pointer-events-none z-0"></div>
 

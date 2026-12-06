@@ -33,14 +33,14 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, nextTick } from "vue";
 
 const props = defineProps({ defaultOpen: { type: Boolean, default: false } });
 const open = ref(props.defaultOpen);
 const text = ref("");
 const messages = ref([{ role: "chat", text: `Здраво! Планираш патување? Ќе ти помогнам да ја најдеш најдобрата автобуска линија.`}]);
-const msgBox = ref(null);
+const msgBox = ref<HTMLElement | null>(null);
 const lastCity = ref("");
 
 async function send() {
@@ -51,7 +51,7 @@ async function send() {
   await nextTick();
   if (msgBox.value) msgBox.value.scrollTop = msgBox.value.scrollHeight;
 
-  const res = await fetch("http://localhost:3001/chat/ask", {
+  const res = await fetch("/chat/ask", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ question: userMsg, context: lastCity.value }),

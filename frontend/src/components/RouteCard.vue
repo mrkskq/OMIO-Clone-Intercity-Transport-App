@@ -78,7 +78,6 @@
 
 <script setup lang="ts">
 import { getCarrierInitials, getCarrierColor } from "../utils/carrierImage";
-import { ref } from "vue";
 import { getNextLabel } from "../utils/time";
 
 defineProps<{ r: any; passengers: number; selected?: boolean; badge?: "next" | "cheapest" | "recommended" | null }>();
