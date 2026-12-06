@@ -1,5 +1,5 @@
 {
-  "name": "omio-clone-intercity-transport-app",
+  "name": "busly",
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-01",
   "assets": {
