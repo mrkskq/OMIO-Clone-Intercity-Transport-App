@@ -16,9 +16,10 @@
 7. [Project Structure](#project-structure)
 8. [Getting Started](#getting-started)
 9. [Docker and Deployment](#docker-and-deployment)
-10. [Challenges and Solutions](#challenges-and-solutions)
-11. [API Reference](#api-reference)
-12. [Advanced Web Design course project](#advanced-web-design-course-project)
+10. [Deploying to Cloudflare](#deploying-to-cloudflare)
+11. [Challenges and Solutions](#challenges-and-solutions)
+12. [API Reference](#api-reference)
+13. [Advanced Web Design course project](#advanced-web-design-course-project)
 
 ## Preview
 
@@ -54,6 +55,7 @@ Search for bus routes departing from Skopje to any city in Macedonia and beyond 
 | Map              | Leaflet + OSRM                                     |
 | Data             | Scraped schedule data (Cheerio + Axios)            |
 | Containerization | Docker + Docker Compose                            |
+| Hosting          | Cloudflare Workers (static assets) + Hono          |
 
 ## Architecture Overview
 
@@ -76,6 +78,8 @@ Express Backend (port 3001)
 When the user performs a search, the Vue frontend sends an HTTP request via the Pinia store to the Express backend. The backend reads from a pre-scraped JSON file, applies the requested filters, and returns the results. No database is involved — all data lives in a static JSON file that is populated once by the scraper.
 
 The rule-based chat assistant follows the same pattern: the frontend sends the user's question to `POST /chat/ask`, the backend processes it using intent detection logic, and returns both a natural language answer and the matching routes.
+
+The same flow works in production on Cloudflare: the Express server is replaced by a small Hono Worker (`worker/index.ts`) that reuses the same `filterRoutes` and `askruleBased` logic, and the built frontend is served as static assets from the same domain. See Deploying to Cloudflare.
 
 Map routing is handled client-side. Once the user selects a route, the `RouteMap` component uses Leaflet to render the map and queries the public OSRM API to draw the road path from Skopje to the destination.
 
@@ -160,7 +164,11 @@ OMIO-Clone-Intercity-Transport-App/
 │   │
 │   └── Dockerfile                  # Frontend Docker configuration
 │
+├── worker/
+│   └── index.ts                    # Hono API for Cloudflare (same logic as the Express server)
+│
 ├── docker-compose.yaml             # Multi-container Docker setup
+├── wrangler.jsonc                  # Cloudflare Workers deploy configuration
 ├── start.sh                        # Project startup script
 └── README.md                       # Project documentation
 ```
@@ -219,6 +227,68 @@ Docker Compose also manages named volumes for `node_modules` in both containers.
 
 Using Docker means the application requires no local Node.js installation and runs identically across operating systems.
 
+## Deploying to Cloudflare
+ 
+Besides Docker, the app can be hosted for free on Cloudflare. The built Vue app is served as static assets, and a small Worker handles the API on the same domain, so there are no CORS issues and no separate backend server to keep running.
+ 
+### What was changed for Cloudflare
+ 
+| Change | Why |
+| ------ | --- |
+| `worker/index.ts` (new) | Hono version of the Express API. It reuses `filterRoutes` and `askruleBased`, so the logic is identical. |
+| `wrangler.jsonc` (new) | Tells Cloudflare where the Worker entry and the built frontend are. Only `/api/*` and `/chat/*` run the Worker; everything else is served as static files. |
+| `backend/src/chat.ts` | Imports `bus_routes.json` instead of reading it with `fs` (Workers have no file system). `resolveJsonModule` was enabled in `backend/tsconfig.json`. |
+| Frontend API calls | `http://localhost:3001` was replaced with relative paths (`/api`, `/chat/ask`). |
+| `frontend/vite.config.ts` | Dev proxy forwards `/api` and `/chat` to `localhost:3001`, so local development with Docker works as before. |
+| Background image | `./public/avtobuskaskopje.gif` became `/avtobuskaskopje.gif` (files from `public/` are served from the site root in the build). |
+ 
+### wrangler.jsonc
+ 
+```jsonc
+{
+  "name": "your-worker-name",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./frontend/dist",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/chat/*"]
+  }
+}
+```
+ 
+`not_found_handling: "single-page-application"` makes refreshing on `/results` work with Vue Router history mode. `name` must match the Worker name shown in the Cloudflare dashboard.
+ 
+### Test locally before pushing
+ 
+```bash
+cd frontend
+npm install
+npm run build
+cd ..
+npx wrangler dev
+```
+ 
+Then open `http://localhost:8787`. No Cloudflare account is needed for this.
+ 
+### Deploy
+ 
+1. Push the repository to GitHub.
+2. In the Cloudflare dashboard go to **Workers & Pages**, then **Create**, and connect the GitHub repository.
+3. Use these settings:
+ 
+| Setting | Value |
+| ------- | ----- |
+| Build command | `cd frontend && npm install && npm run build` |
+| Deploy command | `npx wrangler deploy` |
+| Root directory | repository root |
+ 
+Every push to the production branch triggers a new build and deploy automatically. If the build fails because of the Node version, add the environment variable `NODE_VERSION=20`.
+ 
+### Updating the data
+ 
+Run the scraper locally (`npm run scrape` in `backend/`), commit the new `backend/scraped_data/bus_routes.json` and push. The Worker bundles the JSON file, so a new deploy is what updates the data.
+
 ## Challenges and Solutions
 
 ### Handling Cyrillic text in search and filtering
@@ -244,6 +314,15 @@ Some carrier names contain city names (e.g. `ГАЛЕБ ОХРИД`), which caus
 ### Preventing short-word false matches in fuzzy detection
 
 Common short Macedonian words (`да`, `не`, `до`) were occasionally matching as fuzzy substrings of destination or carrier names. The fix was to enforce a minimum word length of 4 characters before any fuzzy comparison is attempted, which eliminated these false positives without affecting legitimate short city names that are caught by the exact whole-word match pass.
+
+### No file system on Cloudflare Workers
+The Express server read `bus_routes.json` with `fs.readFileSync`, which does not exist in the Workers runtime. The fix was to import the JSON as a module (`import busRoutesData from "../scraped_data/bus_routes.json"`) and enable `resolveJsonModule` in `tsconfig.json`. The bundler then includes the data in the Worker, and the Express backend still compiles and runs the same way.
+ 
+### Background image broken in the production build
+The CSS used `url("./public/avtobuskaskopje.gif")`, which works in the Vite dev server but not in `dist`, because files from `public/` are copied to the root of the build. Changing the path to `/avtobuskaskopje.gif` works in both development and production.
+ 
+### Strict type check breaking the build
+`npm run build` runs `vue-tsc` before Vite, so small issues that were harmless in development failed the whole deploy: an unused `ref` import in `RouteCard.vue`, and `ChatWidget.vue` missing `lang="ts"` (with an untyped `msgBox` ref). Fixing these made the build pass both locally and on Cloudflare.
 
 ## API Reference
 
