@@ -1,5 +1,4 @@
 import { Hono } from "hono";
-import { handle } from "hono/cloudflare-pages";
 import busRoutesData from "../backend/scraped_data/bus_routes.json";
 import type { BusRoute } from "../backend/src/types/bus_route";
 import { filterRoutes } from "../backend/utils/filterRoutes";
@@ -29,4 +28,4 @@ app.post("/chat/ask", async (c) => {
   return c.json(askruleBased(question, context));
 });
 
-export const onRequest = handle(app);
+export default app;
